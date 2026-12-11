@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The site is static. The preview uses the sandbox's Python standard library.
+command -v python3 >/dev/null

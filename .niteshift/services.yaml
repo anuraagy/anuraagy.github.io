@@ -1,0 +1,4 @@
+services:
+  - name: web
+    command: exec python3 .niteshift/files/serve-site.py
+    port: 3000
