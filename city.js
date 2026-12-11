@@ -1,4 +1,4 @@
-import { drawCity, landmarks, WORLD_WIDTH, WORLD_HEIGHT } from "./city-art.js";
+import { drawCity, landmarks, REFERENCE_WIDTH, REFERENCE_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT } from "./city-art.js";
 import { createClouds } from "./city-clouds.js";
 
 const viewport = document.querySelector(".viewport");
@@ -60,12 +60,18 @@ function makeBuilding(landmark) {
   button.setAttribute("aria-controls", "story");
   button.setAttribute("aria-expanded", "false");
 
-  const [x, y] = landmark.marker;
-  const [radius] = landmark.clearance;
-  button.style.setProperty("--marker-x", `${x / WORLD_WIDTH * 100}%`);
-  button.style.setProperty("--marker-y", `${y / WORLD_HEIGHT * 100}%`);
-  button.style.setProperty("--hit-width", `${radius * 1.6 / WORLD_WIDTH * 100}%`);
-  button.style.setProperty("--hit-height", `${(landmark.y - y + 17) / WORLD_HEIGHT * 100}%`);
+  const x = landmark.outline.map(([px]) => px);
+  const y = landmark.outline.map(([, py]) => py);
+  const left = Math.min(...x);
+  const top = Math.min(...y);
+  const width = Math.max(...x) - left;
+  const height = Math.max(...y) - top;
+  const points = landmark.outline.map(([px, py]) => `${(px - left) / width * 100}% ${(py - top) / height * 100}%`);
+  button.style.setProperty("--marker-x", `${(left + width / 2) / REFERENCE_WIDTH * 100}%`);
+  button.style.setProperty("--marker-y", `${(top + height / 2) / REFERENCE_HEIGHT * 100}%`);
+  button.style.setProperty("--hit-width", `${width / REFERENCE_WIDTH * 100}%`);
+  button.style.setProperty("--hit-height", `${height / REFERENCE_HEIGHT * 100}%`);
+  button.style.clipPath = `polygon(${points.join(", ")})`;
   button.addEventListener("pointerenter", (event) => {
     if (event.pointerType !== "mouse" || story.contains(document.activeElement)) return;
     hoverTimer = setTimeout(() => showStory(landmark, button), 160);
@@ -98,7 +104,6 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener("hashchange", openLinkedStory);
 
 const canvas = world.querySelector(".city-art");
-const landmarksCanvas = world.querySelector(".landmark-art");
 const captureClouds = createClouds(world.querySelector(".clouds"));
 let paintedWidth;
 
@@ -108,12 +113,9 @@ function renderPanel() {
 
   const width = Math.min(4096, Math.max(1600, Math.ceil(cssWidth * devicePixelRatio / 4) * 4));
   if (width !== paintedWidth) {
-    for (const layer of [canvas, landmarksCanvas]) {
-      layer.width = width;
-      layer.height = width * WORLD_HEIGHT / WORLD_WIDTH;
-    }
-
-    drawCity(canvas, landmarksCanvas);
+    canvas.width = width;
+    canvas.height = width * WORLD_HEIGHT / WORLD_WIDTH;
+    drawCity(canvas);
     captureClouds(canvas);
     paintedWidth = width;
   }

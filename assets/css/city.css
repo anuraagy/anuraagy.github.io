@@ -73,24 +73,7 @@ button:focus-visible, a:focus-visible, .viewport:focus-visible {
 
 .world > canvas, .clouds { pointer-events: none; }
 
-.cloud {
-  position: absolute;
-  overflow: hidden;
-  mask-image: radial-gradient(ellipse farthest-side, #000 47%, #000a 64%, transparent 100%);
-}
-
-.cloud canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: cloud-billow var(--billow-period) ease-in-out var(--billow-offset) infinite;
-}
-
-@keyframes cloud-billow {
-  0%, 100% { transform: translate(0, 0) scale(1.025, 1.035); }
-  38% { transform: translate(-.9%, -3.1%) scale(1.085, 1.105) rotate(-.55deg); }
-  72% { transform: translate(1.6%, -1.6%) scale(1.04, 1.07) rotate(.5deg); }
-}
+.cloud { position: absolute; }
 
 .building {
   position: absolute;
@@ -100,9 +83,14 @@ button:focus-visible, a:focus-visible, .viewport:focus-visible {
   top: var(--marker-y);
   left: var(--marker-x);
   padding: 0;
-  transform: translate(-50%, -15px);
+  transform: translate(-50%, -50%);
   background: transparent;
   border: 0;
+}
+
+.building:focus-visible {
+  background: #fff6;
+  box-shadow: inset 0 0 0 3px #fff;
 }
 
 .manuscript {
