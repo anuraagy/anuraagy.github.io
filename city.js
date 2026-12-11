@@ -1,4 +1,5 @@
 import { drawCity, landmarks, WORLD_WIDTH, WORLD_HEIGHT } from "./city-art.js";
+import { createClouds } from "./city-clouds.js";
 
 const viewport = document.querySelector(".viewport");
 const world = document.querySelector(".world");
@@ -6,16 +7,11 @@ const buildings = document.querySelector(".buildings");
 const story = document.querySelector(".story");
 const storyTitle = story.querySelector(".story-title");
 const storyBody = story.querySelector(".story-body");
-const storyNumber = story.querySelector(".story-number");
 const closeButton = story.querySelector(".story-close");
 
 let active;
 let opener;
 let hoverTimer;
-
-function numberOf(landmark) {
-  return String(landmarks.indexOf(landmark) + 1).padStart(2, "0");
-}
 
 function positionStory() {
   if (story.hidden || !opener || viewport.clientWidth <= 600) return;
@@ -36,7 +32,6 @@ function showStory(landmark, trigger, focus = false) {
     opener?.setAttribute("aria-expanded", "false");
     active = landmark;
     storyTitle.textContent = landmark.name;
-    storyNumber.textContent = numberOf(landmark);
     storyBody.replaceChildren(document.getElementById(landmark.id).content.cloneNode(true));
   }
 
@@ -58,22 +53,12 @@ function hideStory(restoreFocus = false) {
 
 function makeBuilding(landmark) {
   const button = document.createElement("button");
-  const label = document.createElement("span");
-  const name = document.createElement("span");
-  const number = document.createElement("span");
   button.className = "building";
   button.type = "button";
   button.dataset.landmark = landmark.id;
+  button.setAttribute("aria-label", landmark.name);
   button.setAttribute("aria-controls", "story");
   button.setAttribute("aria-expanded", "false");
-  label.className = "building-label";
-  name.className = "marker-name";
-  name.textContent = landmark.name;
-  number.className = "marker-number";
-  number.setAttribute("aria-hidden", "true");
-  number.textContent = numberOf(landmark);
-  label.append(number, name);
-  button.append(label);
 
   const [x, y] = landmark.marker;
   const [radius] = landmark.clearance;
@@ -112,7 +97,9 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("hashchange", openLinkedStory);
 
-const canvas = world.querySelector("canvas");
+const canvas = world.querySelector(".city-art");
+const landmarksCanvas = world.querySelector(".landmark-art");
+const captureClouds = createClouds(world.querySelector(".clouds"));
 let paintedWidth;
 
 function renderPanel() {
@@ -121,19 +108,18 @@ function renderPanel() {
 
   const width = Math.min(4096, Math.max(1600, Math.ceil(cssWidth * devicePixelRatio / 4) * 4));
   if (width !== paintedWidth) {
-    canvas.width = width;
-    canvas.height = width * WORLD_HEIGHT / WORLD_WIDTH;
-    drawCity(canvas);
+    for (const layer of [canvas, landmarksCanvas]) {
+      layer.width = width;
+      layer.height = width * WORLD_HEIGHT / WORLD_WIDTH;
+    }
+
+    drawCity(canvas, landmarksCanvas);
+    captureClouds(canvas);
     paintedWidth = width;
   }
 
   positionStory();
 }
 
-function startPanel() {
-  new ResizeObserver(renderPanel).observe(viewport);
-  openLinkedStory();
-}
-
-// Canvas storefront lettering should use the same font as the building labels.
-document.fonts.load('700 15px "Space Grotesk"').then(startPanel, startPanel);
+new ResizeObserver(renderPanel).observe(viewport);
+openLinkedStory();

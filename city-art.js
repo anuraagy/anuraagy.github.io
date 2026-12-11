@@ -37,11 +37,16 @@ function polygon(points, close = true) {
   return path;
 }
 
-export function drawCity(canvas) {
+function startDrawing(canvas) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(canvas.width / WORLD_WIDTH, 0, 0, canvas.height / WORLD_HEIGHT, 0, 0);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  return ctx;
+}
+
+export function drawCity(canvas, landmarksCanvas) {
+  let ctx = startDrawing(canvas);
 
   function paint(path, fill, stroke = ink, weight = .7) {
     if (fill) {
@@ -79,20 +84,6 @@ export function drawCity(canvas) {
     ctx.strokeStyle = shade;
     ctx.lineWidth = .58;
     ctx.stroke();
-    ctx.restore();
-  }
-
-  function sign(text, x, y, fontSize, angle = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.font = `900 ${fontSize}px "Space Grotesk", sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const width = ctx.measureText(text).width + fontSize * .85;
-    paint(polygon([[-width / 2, -fontSize * .65], [width / 2, -fontSize * .65], [width / 2, fontSize * .65], [-width / 2, fontSize * .65]]), paper);
-    ctx.fillStyle = ink;
-    ctx.fillText(text, 0, 0);
     ctx.restore();
   }
 
@@ -223,7 +214,6 @@ export function drawCity(canvas) {
     line([[x + 11, y - 150], [x + 11, y - 147], [x + 13, y - 146]]);
     oval(x - 11, y - 145, 5.7, 6.9, "#f5f5f5", ink, 1.15);
     line([[x - 11, y - 149], [x - 11, y - 145], [x - 8, y - 143]]);
-    sign("PURDUE", x + 38, y - 25, 10, -.27);
   }
 
   function miterSite(x, y, random) {
@@ -254,7 +244,6 @@ export function drawCity(canvas) {
     }
     crane(x + 38, y - 17, 106, 137, -1);
     crane(x - 70, y + 5, 51, 116);
-    sign("MITER", x + 23, y - 16, 15, -.3);
   }
 
   function workshop(x, y, random) {
@@ -263,22 +252,18 @@ export function drawCity(canvas) {
     const garage = polygon([[x - 36, y - 22], [x + 2, y - 7], [x + 2, y + 15], [x - 36, y]]);
     paint(garage, "#747474", ink, 1.3);
     for (let i = 0; i < 7; i++) line([[x - 36, y - i * 3], [x + 2, y + 15 - i * 3]], "#d0d0d0", .7);
-    sign("LADDER", x - 25, y - 28, 13, .35);
-    sign("HIRING", x + 48, y + 5, 7, -.36);
   }
 
   function startupHouse(x, y, random) {
     block(x, y, 122, 72, 39, random, { roof: "ridge", detailed: true });
     block(x - 44, y + 13, 43, 30, 15, random, { detailed: true });
     block(x + 23, y - 50, 15, 12, 19, random);
-    sign("Y COMBINATOR", x - 21, y - 17, 9, .35);
   }
 
   function office(x, y, random) {
     block(x - 34, y - 18, 100, 66, 52, random, { detailed: true, shade: "#a0a0a0" });
     block(x + 34, y, 118, 72, 56, random, { detailed: true, shade: "#a8a8a8" });
     block(x + 1, y + 25, 54, 35, 22, random, { detailed: true });
-    sign("MICROSOFT", x + 44, y - 31, 11, -.31);
   }
 
   function buildZoomOffice(x, y, random) {
@@ -290,7 +275,6 @@ export function drawCity(canvas) {
     const plan = blueprint.map((point) => pointBetween([x + 43, y - 26], point, .73));
     paint(polygon(plan), null, "#f0f0f0", .65);
     line([plan[1], plan[3]], "#e8e8e8", .58);
-    sign("BUILDZOOM", x - 22, y - 20, 11, .35);
   }
 
   function identityOffice(x, y, random) {
@@ -302,7 +286,6 @@ export function drawCity(canvas) {
     for (const [px, py] of [canopy[0], canopy[3], canopy[2]]) {
       line([[px, py], [px, py + 17]], "#262626", 1.35);
     }
-    sign("ID.me", x - 21, y - 35, 14, .33);
   }
 
   function postOffice(x, y, random) {
@@ -317,7 +300,6 @@ export function drawCity(canvas) {
     const envelope = [[x - 15, y - 25], [x - 2, y - 20], [x - 2, y - 13], [x - 15, y - 18]];
     paint(polygon(envelope), "#f1f1f1");
     line([envelope[0], [x - 9, y - 18], envelope[1]], "#323232", .62);
-    sign("POST", x - 32, y - 25, 11, .33);
   }
 
   function linkedInOffice(x, y, random) {
@@ -326,7 +308,6 @@ export function drawCity(canvas) {
     block(x + 2, y - 76, 37, 26, 12, random);
     line([[x + 3, y - 96], [x + 3, y - 116]], "#343434", 1.25);
     line([[x - 3, y - 102], [x + 8, y - 106]], "#4b4b4b", .68);
-    sign("in", x - 17, y - 48, 19, .35);
   }
 
   const landmarkArt = {
@@ -361,6 +342,7 @@ export function drawCity(canvas) {
   }
 
   drawTracedCity();
+  ctx = startDrawing(landmarksCanvas);
   const random = seededRandom(2487);
   for (const landmark of [...landmarks].sort((a, b) => a.y - b.y)) {
     drawLandmark(landmark, random);
