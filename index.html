@@ -4,128 +4,89 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anuraag Yachamaneni</title>
-  <meta name="description" content="Anuraag Yachamaneni, Miter’s first employee and now its general manager. Purdue ’20. Anime fan.">
+  <meta name="description" content="An interactive manga city about Anuraag Yachamaneni, Miter’s first employee and now its general manager.">
   <meta property="og:title" content="Anuraag Yachamaneni">
-  <meta property="og:description" content="Miter’s first employee, now its general manager. Purdue ’20. Anime fan.">
-  <meta property="og:image" content="https://www.anuraag.me/assets/img/manga/cover.webp">
+  <meta property="og:description" content="Explore an illustrated city of the places, people, and stories that shaped me.">
   <meta name="google-site-verification" content="FRB7FyPFjBi_tuxfCY8lbpQHv4Y1OMnL0fLe3rY2F5E">
   <link rel="icon" href="assets/img/favicon.jpg">
-  <link rel="stylesheet" href="assets/css/manga.css">
-  <script src="manga.js" defer></script>
+  <link rel="stylesheet" href="assets/css/city.css">
+  <script type="module" src="city.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="shell topbar">
-      <a class="wordmark" href="./" aria-label="Anuraag, home">AY<span>.</span></a>
-      <nav aria-label="Chapters">
-        <a href="#miter" data-chapter="miter">Miter</a>
-        <a href="#purdue" data-chapter="purdue">Purdue</a>
-        <a href="#anime" data-chapter="anime">Anime</a>
+  <main class="panel">
+    <div class="viewport" aria-label="Illustrated city map">
+      <div class="world">
+        <canvas width="2400" height="1440" aria-hidden="true"></canvas>
+        <div class="buildings" aria-label="Buildings in the city"></div>
+      </div>
+    </div>
+
+    <header class="nameplate">
+      <h1>Anuraag<br>Yachamaneni<span>.</span></h1>
+      <p>Miter GM <span aria-hidden="true">/</span> Purdue ’20 <span aria-hidden="true">/</span> Anime fan</p>
+    </header>
+
+    <button class="recenter manuscript" type="button" aria-label="Recenter city" title="Recenter city">
+      <span aria-hidden="true">⌖</span>
+    </button>
+
+    <aside class="story manuscript" id="story" aria-labelledby="story-title" hidden>
+      <button class="story-close" type="button" aria-label="Close building story">×</button>
+      <span class="story-number" aria-hidden="true"></span>
+      <h2 class="story-title" id="story-title" tabindex="-1"></h2>
+      <div class="story-body"></div>
+    </aside>
+
+    <footer class="map-tools">
+      <p class="map-hint manuscript"><span class="desktop-hint">Drag the panel · Hover a building</span><span class="touch-hint">Swipe the panel · Tap a building</span></p>
+      <nav class="legend manuscript" id="chapters" aria-label="Explore landmarks"></nav>
+      <nav class="contact manuscript" aria-label="Contact">
+        <a href="mailto:hello@anuraag.me">Email <span aria-hidden="true">↗</span></a>
+        <a href="https://www.linkedin.com/in/anuraagy">LinkedIn <span aria-hidden="true">↗</span></a>
       </nav>
-      <a class="header-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
+    </footer>
 
-  <main class="shell" id="main">
-    <section class="cover" aria-labelledby="cover-title">
-      <img class="cover-art" src="assets/img/manga/cover.webp" width="1536" height="1024" alt="Manga-style illustration of a grinning protagonist in black glasses." fetchpriority="high">
-      <div class="cover-paper" aria-hidden="true"></div>
-      <div class="cover-copy">
-        <p class="issue">Volume 01 <span aria-hidden="true">/</span> The origin issue</p>
-        <h1 id="cover-title"><span>Anuraag</span> <span>Yachamaneni<span class="period">.</span></span></h1>
-        <p class="cover-intro">Miter’s first employee, now its general manager. Purdue ’20. Anime fan.</p>
-        <a class="action" href="#miter" data-chapter="miter">Start reading <span aria-hidden="true">→</span></a>
+    <noscript>
+      <div class="no-script manuscript">
+        <p>I’m Anuraag, Miter’s first employee and now its general manager. I studied computer science and economics at Purdue.</p>
+        <p>The interactive city uses JavaScript. <a href="https://www.miter.com/">Visit Miter</a> or <a href="mailto:hello@anuraag.me">email me</a>.</p>
       </div>
-      <div class="portrait-caption" aria-hidden="true">アヌラーグ</div>
-    </section>
-
-    <section class="chapter-index" id="chapters" aria-labelledby="chapter-title">
-      <div class="section-heading">
-        <h2 id="chapter-title">The chapters<span>.</span></h2>
-        <p>Pick a panel to read.</p>
-      </div>
-      <div class="chapter-grid">
-        <a class="chapter-card" href="#miter" data-chapter="miter">
-          <img src="assets/img/manga/miter.webp" width="900" height="600" alt="" loading="lazy">
-          <span class="chapter-no">01</span>
-          <span class="chapter-caption"><span><span class="chapter-topic">Miter</span><strong>From hire #1 to GM</strong></span><span class="chapter-arrow" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="chapter-card" href="#purdue" data-chapter="purdue">
-          <img src="assets/img/manga/purdue.webp" width="900" height="600" alt="" loading="lazy">
-          <span class="chapter-no">02</span>
-          <span class="chapter-caption"><span><span class="chapter-topic">Purdue</span><strong>West Lafayette</strong></span><span class="chapter-arrow" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="chapter-card" href="#anime" data-chapter="anime">
-          <img src="assets/img/manga/anime.webp" width="900" height="600" alt="" loading="lazy">
-          <span class="chapter-no">03</span>
-          <span class="chapter-caption"><span><span class="chapter-topic">Anime</span><strong>After hours</strong></span><span class="chapter-arrow" aria-hidden="true">↗</span></span>
-        </a>
-      </div>
-    </section>
-
-    <div class="chapter-sources">
-      <article class="chapter-story" id="miter">
-        <img class="story-art" src="assets/img/manga/miter.webp" width="900" height="600" alt="A tower crane above an unfinished building, drawn in black ink." loading="lazy">
-        <div class="story-copy">
-          <p class="chapter-topic">Chapter 01 / Miter</p>
-          <h2>From hire #1 to GM</h2>
-          <p>I joined Miter as its first employee and helped build software for construction companies. I’m now its general manager.</p>
-          <p>We build tools for the people who keep a jobsite running, from field operations to the payroll and HR work that happens back at the office.</p>
-          <a class="text-link" href="https://www.miter.com/">Meet Miter <span aria-hidden="true">↗</span></a>
-        </div>
-      </article>
-      <article class="chapter-story" id="purdue">
-        <img class="story-art" src="assets/img/manga/purdue.webp" width="900" height="600" alt="An illustrated campus bell tower framed by autumn trees." loading="lazy">
-        <div class="story-copy">
-          <p class="chapter-topic">Chapter 02 / Purdue</p>
-          <h2>West Lafayette</h2>
-          <p>I graduated from Purdue in 2020. While I was there, I helped launch initiatives to build up the student entrepreneurship community.</p>
-          <p>Boiler up!</p>
-        </div>
-      </article>
-      <article class="chapter-story" id="anime">
-        <img class="story-art" src="assets/img/manga/anime.webp" width="900" height="600" alt="A lone figure in a rain-soaked city alley drawn in black ink." loading="lazy">
-        <div class="story-copy">
-          <p class="chapter-topic">Chapter 03 / Anime</p>
-          <h2>After hours</h2>
-          <p>Anime is one of my favorite ways to unwind. Looking for something to watch? Pick a mood.</p>
-          <fieldset class="watchlist">
-            <legend>Find a show</legend>
-            <div class="mood-options">
-              <label><input type="radio" name="watch-mood" value="hype" checked><span>Hype</span></label>
-              <label><input type="radio" name="watch-mood" value="strange"><span>Weird &amp; funny</span></label>
-              <label><input type="radio" name="watch-mood" value="quiet"><span>Reflective</span></label>
-            </div>
-            <div class="recommendations" aria-live="polite">
-              <p data-mood="hype"><strong>Haikyu!!</strong> High-school volleyball with the stakes of a boss fight.</p>
-              <p data-mood="strange"><strong>Mob Psycho 100</strong> A quiet kid with wildly powerful psychic abilities.</p>
-              <p data-mood="quiet"><strong>Frieren: Beyond Journey’s End</strong> A fantasy about what happens after the adventure ends.</p>
-            </div>
-          </fieldset>
-        </div>
-      </article>
-    </div>
+    </noscript>
   </main>
 
-  <footer class="site-footer shell" id="contact">
-    <p>To be continued<span>…</span></p>
-    <nav aria-label="Contact">
-      <a href="mailto:hello@anuraag.me">Email <span aria-hidden="true">↗</span></a>
-      <a href="https://linkedin.com/in/anuraagy">LinkedIn <span aria-hidden="true">↗</span></a>
-    </nav>
-  </footer>
-
-  <dialog class="reader" aria-label="Chapter reader">
-    <div class="reader-toolbar">
-      <span class="reader-position" aria-live="polite"></span>
-      <form method="dialog"><button class="reader-close" autofocus>Close <span aria-hidden="true">×</span></button></form>
-    </div>
-    <div class="reader-page"></div>
-    <div class="reader-navigation" aria-label="Turn pages">
-      <button type="button" data-turn="-1"><span aria-hidden="true">←</span> Previous</button>
-      <button type="button" data-turn="1">Next <span aria-hidden="true">→</span></button>
-    </div>
-  </dialog>
+  <template id="miter">
+    <p>I joined Miter in 2021 as employee #1 and founding product engineer. I went on to become our first product manager, and now I’m a general manager.</p>
+    <p>We build software that helps contractors run payroll, manage their teams, and keep the field connected to the office.</p>
+    <a class="story-link" href="https://www.miter.com/">Visit Miter <span aria-hidden="true">↗</span></a>
+  </template>
+  <template id="purdue">
+    <p>I studied computer science and economics at Purdue and graduated in 2020. In West Lafayette, I helped launch initiatives for the student entrepreneurship community.</p>
+    <p>Boiler up!</p>
+  </template>
+  <template id="ladder">
+    <p>I co-founded Ladder and served as CEO from 2019 to 2021. We worked on making construction hiring easier. Buildforce later acquired Ladder.</p>
+  </template>
+  <template id="yc">
+    <p>Ladder was part of Y Combinator’s Summer 2020 batch. It’s another part of the story of building a company around construction hiring.</p>
+  </template>
+  <template id="microsoft">
+    <p>I worked in product management at Microsoft in 2019, before my time at Miter.</p>
+  </template>
+  <template id="anime">
+    <p>Pick a mood for a show to watch.</p>
+    <fieldset class="watchlist">
+      <legend class="visually-hidden">Anime recommendations by mood</legend>
+      <div class="mood-options">
+        <label><input type="radio" name="mood" value="hype" checked><span>Hype</span></label>
+        <label><input type="radio" name="mood" value="funny"><span>Weird &amp; funny</span></label>
+        <label><input type="radio" name="mood" value="quiet"><span>Reflective</span></label>
+      </div>
+      <div class="recommendations" aria-live="polite">
+        <p data-mood="hype"><strong>Haikyu!!</strong> High-school volleyball with the stakes of a boss fight.</p>
+        <p data-mood="funny"><strong>Mob Psycho 100</strong> A quiet kid with wildly powerful psychic abilities.</p>
+        <p data-mood="quiet"><strong>Frieren: Beyond Journey’s End</strong> A fantasy about what happens after the adventure ends.</p>
+      </div>
+    </fieldset>
+  </template>
 </body>
 </html>
