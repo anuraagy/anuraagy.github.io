@@ -1,18 +1,18 @@
 import { inkLayers, traceSize } from "./city-linework.js";
 
 export const WORLD_WIDTH = 1600;
-export const WORLD_HEIGHT = 960;
+export const WORLD_HEIGHT = 1200;
 
 export const landmarks = [
-  { id: "miter", name: "Miter", x: 978, y: 444, marker: [971, 310], clearance: [87, 46] },
-  { id: "purdue", name: "Purdue", x: 470, y: 491, marker: [464, 339], clearance: [70, 52] },
-  { id: "ladder", name: "Ladder", x: 335, y: 674, marker: [333, 606], clearance: [89, 46] },
-  { id: "yc", name: "Y Combinator", x: 1256, y: 820, marker: [1235, 750], clearance: [91, 52] },
-  { id: "microsoft", name: "Microsoft", x: 1255, y: 290, marker: [1256, 223], clearance: [94, 45] },
-  { id: "buildzoom", name: "BuildZoom", x: 674, y: 820, marker: [668, 762], clearance: [81, 43] },
-  { id: "id-me", name: "ID.me", x: 785, y: 302, marker: [786, 234], clearance: [73, 44] },
-  { id: "email", name: "Post office", x: 172, y: 429, marker: [171, 374], clearance: [77, 39] },
-  { id: "linkedin", name: "LinkedIn", x: 1441, y: 659, marker: [1441, 561], clearance: [80, 43] },
+  { id: "miter", name: "Miter", x: 978, y: 555, marker: [971, 388], clearance: [87, 46] },
+  { id: "purdue", name: "Purdue", x: 470, y: 614, marker: [464, 424], clearance: [70, 52] },
+  { id: "ladder", name: "Ladder", x: 335, y: 842, marker: [333, 758], clearance: [89, 46] },
+  { id: "yc", name: "Y Combinator", x: 1256, y: 1025, marker: [1235, 938], clearance: [91, 52] },
+  { id: "microsoft", name: "Microsoft", x: 1255, y: 362, marker: [1256, 279], clearance: [94, 45] },
+  { id: "buildzoom", name: "BuildZoom", x: 674, y: 1025, marker: [668, 952], clearance: [81, 43] },
+  { id: "id-me", name: "ID.me", x: 785, y: 378, marker: [786, 292], clearance: [73, 44] },
+  { id: "email", name: "Post office", x: 172, y: 536, marker: [171, 468], clearance: [77, 39] },
+  { id: "linkedin", name: "LinkedIn", x: 1441, y: 824, marker: [1441, 701], clearance: [80, 43] },
 ];
 
 const ink = "#242424";

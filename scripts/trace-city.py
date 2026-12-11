@@ -16,7 +16,7 @@ def path_data(contours):
     for contour in contours:
         if cv2.contourArea(contour) < .85:
             continue
-        points = cv2.approxPolyDP(contour, .4, True).reshape(-1, 2)
+        points = cv2.approxPolyDP(contour, .32, True).reshape(-1, 2)
         if len(points) < 3:
             continue
         first, *rest = points
@@ -38,8 +38,10 @@ def main():
         raise SystemExit("Pass a readable reference panel.")
 
     # Trace the whole panel, including the figure and cloak marks.
-    soft = cv2.GaussianBlur(source, (0, 0), .64)
-    ink = cv2.addWeighted(source, 1.48, soft, -.48, 0)
+    soft = cv2.GaussianBlur(source, (0, 0), .56)
+    sharpened = cv2.addWeighted(source, 1.9, soft, -.9, 0)
+    # Locate contours between source pixels for smoother fine lines at larger scales.
+    ink = cv2.resize(sharpened, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_CUBIC)
     height, width = ink.shape
     layers = []
     for threshold, tone in [(237, 233), (214, 206), (187, 170), (156, 132), (126, 90), (94, 47), (58, 8)]:

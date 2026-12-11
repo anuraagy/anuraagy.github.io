@@ -12,24 +12,9 @@ const closeButton = story.querySelector(".story-close");
 let active;
 let opener;
 let hoverTimer;
-let drag;
-let viewCenter;
 
 function numberOf(landmark) {
   return String(landmarks.indexOf(landmark) + 1).padStart(2, "0");
-}
-
-function panTo(x, y) {
-  viewport.scrollTo({
-    left: x / WORLD_WIDTH * world.clientWidth - viewport.clientWidth / 2,
-    top: y / WORLD_HEIGHT * world.clientHeight - viewport.clientHeight / 2,
-    behavior: "instant",
-  });
-}
-
-function centerPanel() {
-  const x = viewport.clientWidth < 650 ? 1095 : WORLD_WIDTH / 2;
-  panTo(x, WORLD_HEIGHT * .48);
 }
 
 function positionStory() {
@@ -97,7 +82,7 @@ function makeBuilding(landmark) {
   button.style.setProperty("--hit-width", `${radius * 1.6 / WORLD_WIDTH * 100}%`);
   button.style.setProperty("--hit-height", `${(landmark.y - y + 17) / WORLD_HEIGHT * 100}%`);
   button.addEventListener("pointerenter", (event) => {
-    if (event.pointerType !== "mouse" || drag || story.contains(document.activeElement)) return;
+    if (event.pointerType !== "mouse" || story.contains(document.activeElement)) return;
     hoverTimer = setTimeout(() => showStory(landmark, button), 160);
   });
   button.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
@@ -114,50 +99,12 @@ function openLinkedStory() {
   const landmark = landmarks.find(({ id }) => id === location.hash.slice(1));
   if (!landmark) return;
   const trigger = buildings.querySelector(`[data-landmark="${landmark.id}"]`);
-  panTo(landmark.marker[0], landmark.marker[1] + 58);
   showStory(landmark, trigger);
 }
-
-viewport.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0 || event.pointerType !== "mouse" || event.target.closest("button")) return;
-  clearTimeout(hoverTimer);
-  drag = { id: event.pointerId, x: event.clientX + viewport.scrollLeft, y: event.clientY + viewport.scrollTop };
-  viewport.setPointerCapture(event.pointerId);
-  viewport.classList.add("dragging");
-});
-
-viewport.addEventListener("pointermove", (event) => {
-  if (drag?.id !== event.pointerId) return;
-  viewport.scrollTo({ left: drag.x - event.clientX, top: drag.y - event.clientY });
-});
-
-viewport.addEventListener("lostpointercapture", () => {
-  drag = undefined;
-  viewport.classList.remove("dragging");
-});
 
 viewport.addEventListener("click", (event) => {
   if (!event.target.closest("button")) hideStory();
 });
-
-viewport.addEventListener("scroll", () => {
-  viewCenter = [
-    (viewport.scrollLeft + viewport.clientWidth / 2) / world.clientWidth * WORLD_WIDTH,
-    (viewport.scrollTop + viewport.clientHeight / 2) / world.clientHeight * WORLD_HEIGHT,
-  ];
-  positionStory();
-}, { passive: true });
-
-let viewportSize = [viewport.clientWidth, viewport.clientHeight];
-new ResizeObserver(() => {
-  const width = viewport.clientWidth;
-  const height = viewport.clientHeight;
-  if (width === viewportSize[0] && height === viewportSize[1]) return;
-  viewportSize = [width, height];
-  if (viewCenter) panTo(...viewCenter);
-  else centerPanel();
-  positionStory();
-}).observe(viewport);
 
 closeButton.addEventListener("click", () => hideStory(true));
 document.addEventListener("keydown", (event) => {
@@ -165,13 +112,28 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("hashchange", openLinkedStory);
 
-requestAnimationFrame(() => {
-  centerPanel();
+const canvas = world.querySelector("canvas");
+let paintedWidth;
+
+function renderPanel() {
+  const cssWidth = world.getBoundingClientRect().width;
+  if (!cssWidth) return;
+
+  const width = Math.min(4096, Math.max(1600, Math.ceil(cssWidth * devicePixelRatio / 4) * 4));
+  if (width !== paintedWidth) {
+    canvas.width = width;
+    canvas.height = width * WORLD_HEIGHT / WORLD_WIDTH;
+    drawCity(canvas);
+    paintedWidth = width;
+  }
+
+  positionStory();
+}
+
+function startPanel() {
+  new ResizeObserver(renderPanel).observe(viewport);
   openLinkedStory();
-  const canvas = world.querySelector("canvas");
-  canvas.width = Math.min(4096, Math.max(2400, Math.round(world.clientWidth * devicePixelRatio)));
-  canvas.height = Math.round(canvas.width * WORLD_HEIGHT / WORLD_WIDTH);
-  const paintPanel = () => drawCity(canvas);
-  // Canvas storefront lettering should use the same font as the building labels.
-  document.fonts.load('700 15px "Space Grotesk"').then(paintPanel, paintPanel);
-});
+}
+
+// Canvas storefront lettering should use the same font as the building labels.
+document.fonts.load('700 15px "Space Grotesk"').then(startPanel, startPanel);
