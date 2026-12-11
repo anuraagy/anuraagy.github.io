@@ -40,7 +40,8 @@ function positionStory() {
   const roomOnRight = viewport.clientWidth - rect.right - gap;
   const sideX = roomOnRight >= story.offsetWidth ? rect.right + gap : rect.left - story.offsetWidth - gap;
   const x = Math.max(gap, Math.min(sideX, viewport.clientWidth - story.offsetWidth - gap));
-  const y = Math.max(gap, Math.min(rect.top, viewport.clientHeight - story.offsetHeight - gap));
+  const aboveCenter = rect.top - story.offsetHeight * .58;
+  const y = Math.max(gap, Math.min(aboveCenter, viewport.clientHeight - story.offsetHeight - gap));
   story.style.setProperty("--story-x", `${x}px`);
   story.style.setProperty("--story-y", `${y}px`);
 }
