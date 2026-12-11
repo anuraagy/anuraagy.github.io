@@ -65,9 +65,12 @@ def main():
     if source is None or source.shape != (619, 825):
         raise SystemExit("Pass the original 825 × 619 panel.")
     ink = remove_figure(source)
+    # Strengthen scan edges before tracing to keep the facades clean at full screen.
+    soft = cv2.GaussianBlur(ink, (0, 0), .77)
+    ink = cv2.addWeighted(ink, 2.25, soft, -1.25, 0)
     ink = cv2.resize(ink, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     layers = []
-    for threshold, tone in [(230, 220), (207, 184), (183, 147), (156, 105), (122, 69), (88, 43)]:
+    for threshold, tone in [(227, 230), (201, 188), (174, 140), (146, 92), (116, 57), (87, 30)]:
         mask = cv2.threshold(ink, threshold, 255, cv2.THRESH_BINARY_INV)[1]
         contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
         layers.append([tone, path_data(contours)])

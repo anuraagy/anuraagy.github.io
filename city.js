@@ -3,13 +3,11 @@ import { drawCity, landmarks, WORLD_WIDTH, WORLD_HEIGHT } from "./city-art.js";
 const viewport = document.querySelector(".viewport");
 const world = document.querySelector(".world");
 const buildings = document.querySelector(".buildings");
-const legend = document.querySelector(".legend");
 const story = document.querySelector(".story");
 const storyTitle = story.querySelector(".story-title");
 const storyBody = story.querySelector(".story-body");
 const storyNumber = story.querySelector(".story-number");
 const closeButton = story.querySelector(".story-close");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 let active;
 let opener;
@@ -21,36 +19,45 @@ function numberOf(landmark) {
   return String(landmarks.indexOf(landmark) + 1).padStart(2, "0");
 }
 
-function panTo(x, y, smooth = false) {
+function panTo(x, y) {
   viewport.scrollTo({
     left: x / WORLD_WIDTH * world.clientWidth - viewport.clientWidth / 2,
     top: y / WORLD_HEIGHT * world.clientHeight - viewport.clientHeight / 2,
-    behavior: smooth && !reducedMotion.matches ? "smooth" : "instant",
+    behavior: "instant",
   });
 }
 
-function recenter(smooth = false) {
-  const x = viewport.clientWidth < 650 ? 1080 : WORLD_WIDTH / 2;
-  panTo(x, WORLD_HEIGHT * .48, smooth);
+function centerPanel() {
+  const x = viewport.clientWidth < 650 ? 1095 : WORLD_WIDTH / 2;
+  panTo(x, WORLD_HEIGHT * .48);
 }
 
-function setExpanded() {
-  for (const button of document.querySelectorAll("[data-landmark]")) {
-    button.setAttribute("aria-expanded", String(button.dataset.landmark === active?.id));
-  }
+function positionStory() {
+  if (story.hidden || !opener || viewport.clientWidth <= 600) return;
+
+  const gap = 16;
+  const rect = opener.getBoundingClientRect();
+  const roomOnRight = viewport.clientWidth - rect.right - gap;
+  const sideX = roomOnRight >= story.offsetWidth ? rect.right + gap : rect.left - story.offsetWidth - gap;
+  const x = Math.max(gap, Math.min(sideX, viewport.clientWidth - story.offsetWidth - gap));
+  const y = Math.max(gap, Math.min(rect.top, viewport.clientHeight - story.offsetHeight - gap));
+  story.style.setProperty("--story-x", `${x}px`);
+  story.style.setProperty("--story-y", `${y}px`);
 }
 
 function showStory(landmark, trigger, focus = false) {
   if (active !== landmark) {
+    opener?.setAttribute("aria-expanded", "false");
+    active = landmark;
     storyTitle.textContent = landmark.name;
     storyNumber.textContent = numberOf(landmark);
     storyBody.replaceChildren(document.getElementById(landmark.id).content.cloneNode(true));
-    active = landmark;
-    setExpanded();
   }
 
   opener = trigger;
+  opener.setAttribute("aria-expanded", "true");
   story.hidden = false;
+  positionStory();
   if (focus) storyTitle.focus({ preventScroll: true });
 }
 
@@ -59,65 +66,53 @@ function hideStory(restoreFocus = false) {
   if (story.hidden) return;
   story.hidden = true;
   active = undefined;
-  setExpanded();
+  opener?.setAttribute("aria-expanded", "false");
   if (restoreFocus) opener?.focus({ preventScroll: true });
 }
 
-function makeButton(landmark, onMap) {
+function makeBuilding(landmark) {
   const button = document.createElement("button");
+  const label = document.createElement("span");
+  const name = document.createElement("span");
+  const number = document.createElement("span");
+  button.className = "building";
   button.type = "button";
   button.dataset.landmark = landmark.id;
   button.setAttribute("aria-controls", "story");
   button.setAttribute("aria-expanded", "false");
-  const number = document.createElement("span");
+  label.className = "building-label";
+  name.className = "marker-name";
+  name.textContent = landmark.name;
+  number.className = "marker-number";
   number.setAttribute("aria-hidden", "true");
   number.textContent = numberOf(landmark);
-  const name = document.createTextNode(landmark.name);
+  label.append(number, name);
+  button.append(label);
 
-  if (onMap) {
-    const label = document.createElement("span");
-    const nameWrap = document.createElement("span");
-    label.className = "building-label";
-    nameWrap.className = "marker-name";
-    number.className = "marker-number";
-    nameWrap.append(name);
-    label.append(number, nameWrap);
-    button.className = "building";
-    button.append(label);
-    const [x, y] = landmark.marker;
-    const [radius] = landmark.clearance;
-    button.style.setProperty("--marker-x", `${x / WORLD_WIDTH * 100}%`);
-    button.style.setProperty("--marker-y", `${y / WORLD_HEIGHT * 100}%`);
-    button.style.setProperty("--hit-width", `${radius * 1.6 / WORLD_WIDTH * 100}%`);
-    button.style.setProperty("--hit-height", `${(landmark.y - y + 17) / WORLD_HEIGHT * 100}%`);
-    button.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "mouse" || drag || story.contains(document.activeElement)) return;
-      hoverTimer = setTimeout(() => showStory(landmark, button), 160);
-    });
-    button.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
-  } else {
-    number.className = "legend-number";
-    button.append(number, name);
-  }
-
+  const [x, y] = landmark.marker;
+  const [radius] = landmark.clearance;
+  button.style.setProperty("--marker-x", `${x / WORLD_WIDTH * 100}%`);
+  button.style.setProperty("--marker-y", `${y / WORLD_HEIGHT * 100}%`);
+  button.style.setProperty("--hit-width", `${radius * 1.6 / WORLD_WIDTH * 100}%`);
+  button.style.setProperty("--hit-height", `${(landmark.y - y + 17) / WORLD_HEIGHT * 100}%`);
+  button.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || drag || story.contains(document.activeElement)) return;
+    hoverTimer = setTimeout(() => showStory(landmark, button), 160);
+  });
+  button.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
   button.addEventListener("click", () => {
     clearTimeout(hoverTimer);
-    if (!onMap) panTo(landmark.marker[0], landmark.marker[1] + 58, true);
     showStory(landmark, button, true);
   });
   return button;
 }
 
-for (const landmark of landmarks) {
-  buildings.append(makeButton(landmark, true));
-  legend.append(makeButton(landmark, false));
-}
+for (const landmark of landmarks) buildings.append(makeBuilding(landmark));
 
 function openLinkedStory() {
-  const hash = location.hash.slice(1);
-  const landmark = landmarks.find(({ id }) => id === hash);
+  const landmark = landmarks.find(({ id }) => id === location.hash.slice(1));
   if (!landmark) return;
-  const trigger = legend.querySelector(`[data-landmark="${landmark.id}"]`);
+  const trigger = buildings.querySelector(`[data-landmark="${landmark.id}"]`);
   panTo(landmark.marker[0], landmark.marker[1] + 58);
   showStory(landmark, trigger);
 }
@@ -140,11 +135,16 @@ viewport.addEventListener("lostpointercapture", () => {
   viewport.classList.remove("dragging");
 });
 
+viewport.addEventListener("click", (event) => {
+  if (!event.target.closest("button")) hideStory();
+});
+
 viewport.addEventListener("scroll", () => {
   viewCenter = [
     (viewport.scrollLeft + viewport.clientWidth / 2) / world.clientWidth * WORLD_WIDTH,
     (viewport.scrollTop + viewport.clientHeight / 2) / world.clientHeight * WORLD_HEIGHT,
   ];
+  positionStory();
 }, { passive: true });
 
 let viewportSize = [viewport.clientWidth, viewport.clientHeight];
@@ -154,24 +154,23 @@ new ResizeObserver(() => {
   if (width === viewportSize[0] && height === viewportSize[1]) return;
   viewportSize = [width, height];
   if (viewCenter) panTo(...viewCenter);
-  else recenter();
+  else centerPanel();
+  positionStory();
 }).observe(viewport);
 
 closeButton.addEventListener("click", () => hideStory(true));
-document.querySelector(".recenter").addEventListener("click", () => {
-  hideStory();
-  recenter(true);
-});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !story.hidden) hideStory(story.contains(document.activeElement));
 });
 window.addEventListener("hashchange", openLinkedStory);
 
 requestAnimationFrame(() => {
-  recenter();
+  centerPanel();
   openLinkedStory();
   const canvas = world.querySelector("canvas");
+  canvas.width = Math.min(4096, Math.max(2400, Math.round(world.clientWidth * devicePixelRatio)));
+  canvas.height = Math.round(canvas.width * WORLD_HEIGHT / WORLD_WIDTH);
   const paintPanel = () => drawCity(canvas);
-  // Canvas storefront lettering should use the same font as the map controls.
+  // Canvas storefront lettering should use the same font as the building labels.
   document.fonts.load('700 15px "Space Grotesk"').then(paintPanel, paintPanel);
 });

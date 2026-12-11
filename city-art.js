@@ -10,6 +10,8 @@ export const landmarks = [
   { id: "yc", name: "Y Combinator", x: 1285, y: 686, marker: [1275, 610], clearance: [91, 52] },
   { id: "microsoft", name: "Microsoft", x: 1255, y: 290, marker: [1256, 223], clearance: [94, 45] },
   { id: "anime", name: "Anime theater", x: 606, y: 821, marker: [605, 751], clearance: [84, 53] },
+  { id: "email", name: "Post office", x: 172, y: 429, marker: [171, 374], clearance: [77, 39] },
+  { id: "linkedin", name: "LinkedIn", x: 1441, y: 659, marker: [1441, 561], clearance: [80, 43] },
 ];
 
 const ink = "#242424";
@@ -289,7 +291,41 @@ export function drawCity(canvas) {
     sign("CINEMA", x + 30, y - 8, 10, -.36);
   }
 
-  const landmarkArt = { miter: miterSite, purdue: bellTower, ladder: workshop, yc: startupHouse, microsoft: office, anime: theater };
+  function postOffice(x, y, random) {
+    block(x, y + 4, 119, 65, 14, random, { detailed: true, shade: "#b3b3b3" });
+    block(x, y - 5, 106, 60, 28, random, { roof: "ridge", detailed: true });
+    const steps = footprint(x - 20, y + 19, 53, 24);
+    paint(polygon(steps), "#d5d5d5");
+    for (let step = 1; step < 5; step++) {
+      const t = step / 5;
+      line([pointBetween(steps[0], steps[3], t), pointBetween(steps[1], steps[2], 1 - t)], "#787878", .65);
+    }
+    const envelope = [[x - 15, y - 25], [x - 2, y - 20], [x - 2, y - 13], [x - 15, y - 18]];
+    paint(polygon(envelope), "#f1f1f1");
+    line([envelope[0], [x - 9, y - 18], envelope[1]], "#323232", .62);
+    sign("POST", x - 32, y - 25, 11, .33);
+  }
+
+  function linkedInOffice(x, y, random) {
+    block(x, y + 8, 118, 66, 14, random, { detailed: true });
+    block(x + 3, y, 81, 55, 74, random, { detailed: true, shade: "#b6b6b6" });
+    block(x + 2, y - 76, 37, 26, 12, random);
+    line([[x + 3, y - 96], [x + 3, y - 116]], "#343434", 1.25);
+    line([[x - 3, y - 102], [x + 8, y - 106]], "#4b4b4b", .68);
+    sign("in", x - 17, y - 48, 19, .35);
+  }
+
+  const landmarkArt = {
+    miter: miterSite,
+    purdue: bellTower,
+    ladder: workshop,
+    yc: startupHouse,
+    microsoft: office,
+    anime: theater,
+    email: postOffice,
+    linkedin: linkedInOffice,
+  };
+
   function drawLandmark({ id, x, y, clearance: [width, depth] }, random) {
     const plot = polygon(footprint(x, y + 13, width * 1.9, depth * 1.35));
     paint(plot, "#ededece8", "#858585", .75);
@@ -325,60 +361,61 @@ export function drawCity(canvas) {
 
   function traveler() {
     const random = seededRandom(1959);
+    // The gesture follows the source panel in its original crop coordinates.
+    const artScaleX = WORLD_WIDTH / 825;
+    const artScaleY = WORLD_HEIGHT / 619;
     ctx.save();
-    ctx.translate(1116, 590);
-    ctx.scale(1.12, 1.12);
-    const legs = new Path2D("M-38 76 Q-26 69 -15 83 L8 128 Q-5 150 -25 168 L-35 174 Q-38 169 -33 163 L-27 151 L-31 125 L-42 140 L-65 164 L-72 166 Q-78 164 -74 158 L-60 139 L-54 111Z");
-    paint(legs, "#202020", "#f4f4f4", 2.5);
-    paint(legs, null, "#171717", 1.2);
-    hatch(legs, [-82, 67, 100, 110], random, "#9998", 210, 7, -1.9);
-    paint(new Path2D("M-72 156 Q-69 159 -64 156 L-62 161 L-71 167 Q-85 171 -86 166 Q-84 163 -72 156Z M-34 165 L-26 166 L-27 174 Q-42 182 -48 179 Q-50 175 -34 165Z"), "#171717", "#eee", .8);
-    const hands = new Path2D("M-132 -57 L-143 -70 Q-149 -77 -152 -86 L-158 -97 Q-158 -103 -153 -100 L-144 -88 L-146 -104 Q-145 -109 -142 -104 L-138 -88 L-136 -106 Q-132 -110 -131 -103 L-131 -86 L-126 -98 Q-122 -100 -122 -95 L-125 -82 L-119 -84 Q-113 -85 -116 -79 L-121 -71 L-113 -62Z M40 -87 L43 -103 L39 -119 Q39 -125 43 -123 L48 -115 L47 -134 Q50 -139 53 -132 L55 -115 L58 -139 Q62 -143 64 -137 L62 -115 L66 -132 Q70 -135 71 -130 L69 -110 L74 -120 Q78 -124 79 -119 L73 -102 L64 -88Z");
-    paint(hands, "#e7e7e7", "#fcfcfc", 2.5);
-    paint(hands, null, "#141414", 1.65);
-    hatch(hands, [-165, -147, 248, 95], random, "#4949498f", 260, 3.5, -2);
+    ctx.translate(465 * artScaleX, 263 * artScaleY);
+    ctx.scale(artScaleX / 3, artScaleY / 3);
 
-    const coat = new Path2D("M-49 -31 Q-72 -40 -94 -54 L-114 -71 L-133 -55 Q-124 -29 -101 -11 Q-79 11 -50 17 Q-47 57 -54 87 L-48 120 Q-38 112 -32 120 Q-8 148 15 153 Q43 115 82 102 Q111 90 140 92 Q132 62 107 46 Q87 30 67 28 Q54 16 46 3 Q53 -14 62 -38 Q71 -64 68 -90 Q56 -96 41 -87 L38 -68 Q28 -52 15 -43 L3 -32Z");
-    paint(coat, "#161616", "#f9f9f9", 2.3);
-    paint(coat, null, "#0c0c0c", 1.3);
-    const fabric = new Path2D("M-129 -53 Q-91 -9 -48 5 L-41 56 Q-18 77 -14 122 L5 145 Q20 113 33 108 L23 75 Q4 65 -9 31 L-37 -26 Q-91 -46 -112 -66Z M45 -84 Q59 -76 53 -55 Q48 -24 27 -7 L38 26 Q47 45 73 62 Q83 66 98 83 L131 86 Q108 45 63 33 Q45 9 46 2 Q53 -18 62 -40 Q69 -64 67 -87Z");
-    paint(fabric, "#343434", null);
-    hatch(coat, [-139, -96, 281, 251], random, "#9e9e9e55", 2600, 7, -1.7);
-    const folds = [
-      "M-114 -62 Q-99 -43 -82 -35 Q-70 -23 -51 -21", "M-123 -53 Q-109 -28 -83 -14 Q-66 -6 -52 -6",
-      "M-101 -28 Q-73 -1 -49 7", "M-47 14 C-43 34 -33 52 -10 63", "M-41 30 Q-39 54 -28 73 Q-13 93 -6 113",
-      "M-37 63 Q-35 94 -27 113", "M-29 83 Q-18 117 14 142", "M-6 5 Q9 28 16 50 Q24 79 57 96",
-      "M42 -75 Q48 -63 41 -52 L23 -35", "M62 -85 Q64 -64 56 -52 L39 -24", "M25 -12 Q28 23 56 40",
-      "M53 28 Q75 38 88 62", "M54 42 Q64 60 82 72 L115 86", "M33 95 Q42 108 44 112",
-      "M-52 98 Q-44 107 -46 117", "M98 56 Q110 65 122 78",
-    ];
-    for (const fold of folds) paint(new Path2D(fold), null, "#d2d2d2", 1.2);
-    for (const fold of folds.slice(0, 9)) {
-      ctx.save();
-      ctx.translate(2.5, 3.5);
-      paint(new Path2D(fold), null, "#737373", .72);
-      ctx.restore();
+    const leftHand = new Path2D("M155 245 C150 233 146 224 140 217 L138 197 Q137 193 133 194 L128 202 Q118 203 108 194 L89 182 Q83 181 81 185 L103 205 L86 197 Q80 195 79 200 L99 214 L80 208 Q74 209 79 214 L100 226 Q106 233 127 242 L141 261Z");
+    const rightHand = new Path2D("M371 170 Q376 150 369 133 L355 113 Q351 106 357 104 L367 112 L369 82 Q371 75 375 79 L377 103 L384 81 Q389 75 392 82 L390 107 Q398 108 397 116 L394 141 Q399 149 400 164Z");
+    for (const hand of [leftHand, rightHand]) {
+      paint(hand, "#f6f6f6", "#343434", 2.05);
+      hatch(hand, [70, 72, 343, 194], random, "#525252a0", 1500, 5, -2);
     }
-    const collar = new Path2D("M-40 -34 Q-28 -46 -10 -46 Q12 -46 20 -32 L10 -21 Q-7 -10 -24 -13 L-49 -25Z");
-    paint(collar, "#e6e6e6", "#151515", 2.4);
-    hatch(collar, [-52, -49, 77, 41], random, "#555", 290, 4, -1.2);
+    const handCreases = new Path2D("M112 216 Q119 221 120 230 M124 213 Q129 217 132 224 M380 116 Q375 126 380 133 M386 147 L389 157 M372 128 Q376 130 377 137");
+    paint(handCreases, null, "#666", 1.4);
 
-    const scalp = new Path2D("M-25 -37 Q-38 -42 -35 -51 Q-39 -62 -31 -75 Q-23 -86 -6 -87 Q17 -90 25 -70 Q30 -57 23 -44 L13 -37 L8 -27 Q-8 -20 -19 -29Z");
-    paint(scalp, "#c6c6c6", "#fafafa", 2.7);
-    paint(scalp, null, "#181818", 1.55);
-    const hair = new Path2D("M-27 -49 Q-31 -56 -36 -62 L-32 -65 L-42 -70 Q-35 -69 -30 -73 L-36 -79 Q-30 -78 -25 -79 L-30 -87 Q-24 -84 -16 -85 L-16 -92 Q-11 -88 -3 -91 L7 -97 L7 -91 Q15 -92 22 -94 L19 -87 L29 -86 L26 -80 L33 -77 Q28 -74 29 -69 L35 -64 L28 -62 Q28 -48 17 -42 L15 -46 Q9 -40 1 -39 L-2 -44 L-11 -40 L-13 -45 L-20 -42 L-22 -51Z");
-    paint(hair, "#191919", "#f7f7f7", 2.1);
-    paint(hair, null, "#202020", .8);
-    hatch(hair, [-45, -97, 84, 58], random, "#c0c0c086", 380, 4.8, -2.6);
-    line([[-31, -54], [-25, -55], [-24, -48]], "#141414", 1.7);
-    line([[19, -51], [24, -53], [25, -49]], "#141414", 1.5);
-    paint(new Path2D("M-29 -52 Q-35 -54 -33 -48 Q-30 -41 -26 -43 M23 -54 Q29 -57 28 -51 Q26 -44 22 -43"),
-      null, "#393939", 1);
-    paint(new Path2D("M-17 -41 Q-14 -34 -16 -27 M13 -42 Q8 -32 9 -28 M-20 -78 Q-5 -85 9 -90 M-22 -69 Q-5 -76 18 -82 M-26 -61 Q-13 -62 2 -70"),
-      null, "#838383", .9);
-    miterMark(0, 29, 1.13, -.34, "#efefef");
-    miterMark(65, 73, .73, -.61, "#ededed");
-    miterMark(-94, -30, .49, .69, "#e8e8e8");
+    const legs = new Path2D("M220 438 Q244 455 267 508 L249 614 Q248 633 238 642 L232 666 Q225 672 219 673 L215 646 Q204 640 204 625 L209 550Z M215 657 Q218 666 231 664 L235 677 Q227 696 196 707 Q187 710 186 703 L190 695 Q213 676 215 657Z");
+    paint(legs, "#131313", "#f0f0f0", 2.3);
+    paint(new Path2D("M208 606 Q213 629 222 634 M219 646 Q223 653 225 664 M197 689 Q206 685 212 681"), null, "#9c9c9c", 2);
+
+    const cloak = new Path2D("M158 227 Q182 245 207 276 Q223 278 255 286 Q282 278 315 270 Q341 257 349 231 Q350 206 363 178 Q371 159 391 158 Q405 152 415 163 Q419 182 418 201 Q423 224 409 250 Q405 273 393 292 Q382 317 378 350 L379 373 Q396 389 422 410 Q439 429 462 443 Q491 453 517 467 Q543 478 566 498 Q585 513 594 534 Q558 526 527 550 Q491 578 463 588 Q424 600 398 620 Q356 655 334 697 Q307 661 281 623 Q266 601 251 568 Q238 547 224 523 Q211 493 215 466 Q218 429 219 396 Q193 386 167 370 Q126 347 120 316 Q132 311 137 292 L146 255Z");
+    paint(cloak, "#0d0d0d", "#f6f6f6", 3);
+
+    const shadows = [
+      ["M125 312 Q154 331 185 353 Q213 374 252 389 Q230 390 216 383 Q193 382 153 353Z", "#242424"],
+      ["M143 263 Q158 276 172 307 Q152 300 139 288Z", "#292929"],
+      ["M220 418 Q232 459 249 490 Q264 524 285 540 Q273 547 258 529 Q237 503 221 466Z", "#252525"],
+      ["M368 233 Q384 225 397 237 Q384 233 376 245 Q375 258 379 271 L365 255Z", "#353535"],
+      ["M378 385 Q399 414 429 432 Q449 448 475 458 L492 472 Q458 466 424 447 Q387 418 377 412Z", "#262626"],
+      ["M475 586 Q492 574 513 555 Q552 521 587 531 Q558 529 529 549 Q501 574 475 586Z", "#585858"],
+      ["M281 611 Q304 636 326 675 L333 690 Q306 658 281 611Z", "#333"],
+    ];
+    for (const [shape, shade] of shadows) paint(new Path2D(shape), shade, null);
+    const folds = new Path2D("M151 247 Q178 263 194 292 M176 281 Q182 301 185 322 M235 291 Q262 303 285 316 M224 394 Q249 401 269 413 M223 401 Q230 425 249 452 M225 479 Q241 510 267 533 M366 242 Q372 260 365 284 M375 298 Q371 324 372 356 M371 370 Q368 408 369 443 M459 453 Q479 456 495 470 M504 555 Q520 573 528 553");
+    paint(folds, null, "#7b7b7b", 2.25);
+
+    // Rear-facing hair, ears and nape replace the source character's head.
+    const nape = new Path2D("M277 240 Q264 234 269 248 Q272 259 284 258 L289 277 Q300 283 313 279 L322 265 Q334 263 336 255 Q343 245 334 244 L327 229Z");
+    paint(nape, "#dedede", "#181818", 2.8);
+    paint(new Path2D("M272 244 Q280 243 283 252 M334 248 Q328 252 326 256 M288 261 Q296 261 298 265 M318 260 Q313 268 312 274"), null, "#595959", 1.5);
+    hatch(nape, [264, 238, 75, 44], random, "#4545457a", 360, 4, -1.8);
+
+    const hair = new Path2D("M275 241 Q268 235 268 226 Q258 226 251 220 Q263 220 269 214 Q258 214 250 206 Q267 209 277 198 Q272 197 264 191 Q284 194 293 187 L304 178 Q303 185 301 188 Q316 187 331 183 Q327 190 322 191 Q344 193 351 207 Q342 204 336 205 Q348 213 346 230 L338 224 Q341 236 330 248 L325 242 Q318 257 300 255 Q287 253 282 245 L279 252Z");
+    paint(hair, "#131313", "#f8f8f8", 2.5);
+    paint(hair, null, "#1b1b1b", 1.2);
+    paint(new Path2D("M266 211 Q284 204 303 196 Q319 192 333 200 Q319 196 305 202 Q291 209 270 217Z M278 228 Q291 211 317 205 Q304 211 293 219 Q286 226 278 228Z M285 241 Q301 226 322 220 Q309 229 304 239 Q295 244 285 241Z M319 243 Q329 232 331 221 Q336 224 331 236Z"), "#929292", null);
+    paint(new Path2D("M271 215 Q290 207 312 201 M294 216 Q313 208 328 210 M289 231 Q299 224 311 219 M305 245 Q317 236 322 229 M327 222 Q334 215 335 214"), null, "#e2e2e2", 1.55);
+    paint(new Path2D("M270 247 L281 249 M326 248 L336 245"), null, "#252525", 2.5);
+    const collar = new Path2D("M255 285 Q266 271 281 267 L292 276 Q315 273 326 264 L332 269 Q315 288 288 294 Q272 295 255 285Z");
+    paint(collar, "#ddd", "#161616", 2);
+    hatch(collar, [250, 263, 85, 35], random, "#414141a0", 340, 4, -1.7);
+
+    miterMark(338, 519, 2.66, -.28, "#efefef");
+    miterMark(354, 348, 1.63, -.76, "#ededed");
+    miterMark(482, 464, 1.23, .32, "#e8e8e8");
     ctx.restore();
   }
 

@@ -13,22 +13,13 @@
   <script type="module" src="city.js"></script>
 </head>
 <body>
-  <main class="panel">
-    <div class="viewport" aria-label="Illustrated city map">
+  <main class="panel" aria-label="Anuraag Yachamaneni">
+    <div class="viewport" tabindex="0" aria-label="Anuraag Yachamaneni’s illustrated city">
       <div class="world">
         <canvas width="2400" height="1440" aria-hidden="true"></canvas>
-        <div class="buildings" aria-label="Buildings in the city"></div>
+        <div class="buildings" id="chapters" aria-label="Buildings in the city"></div>
       </div>
     </div>
-
-    <header class="nameplate">
-      <h1>Anuraag<br>Yachamaneni<span>.</span></h1>
-      <p>Miter GM <span aria-hidden="true">/</span> Purdue ’20 <span aria-hidden="true">/</span> Anime fan</p>
-    </header>
-
-    <button class="recenter manuscript" type="button" aria-label="Recenter city" title="Recenter city">
-      <span aria-hidden="true">⌖</span>
-    </button>
 
     <aside class="story manuscript" id="story" aria-labelledby="story-title" hidden>
       <button class="story-close" type="button" aria-label="Close building story">×</button>
@@ -37,19 +28,10 @@
       <div class="story-body"></div>
     </aside>
 
-    <footer class="map-tools">
-      <p class="map-hint manuscript"><span class="desktop-hint">Drag the panel · Hover a building</span><span class="touch-hint">Swipe the panel · Tap a building</span></p>
-      <nav class="legend manuscript" id="chapters" aria-label="Explore landmarks"></nav>
-      <nav class="contact manuscript" aria-label="Contact">
-        <a href="mailto:hello@anuraag.me">Email <span aria-hidden="true">↗</span></a>
-        <a href="https://www.linkedin.com/in/anuraagy">LinkedIn <span aria-hidden="true">↗</span></a>
-      </nav>
-    </footer>
-
     <noscript>
       <div class="no-script manuscript">
         <p>I’m Anuraag, Miter’s first employee and now its general manager. I studied computer science and economics at Purdue.</p>
-        <p>The interactive city uses JavaScript. <a href="https://www.miter.com/">Visit Miter</a> or <a href="mailto:hello@anuraag.me">email me</a>.</p>
+        <p>The interactive city uses JavaScript.</p>
       </div>
     </noscript>
   </main>
@@ -87,6 +69,14 @@
         <p data-mood="quiet"><strong>Frieren: Beyond Journey’s End</strong> A fantasy about what happens after the adventure ends.</p>
       </div>
     </fieldset>
+  </template>
+  <template id="email">
+    <p>Want to get in touch? Send a note to my inbox.</p>
+    <a class="story-link" href="mailto:hello@anuraag.me">Send an email <span aria-hidden="true">↗</span></a>
+  </template>
+  <template id="linkedin">
+    <p>Find my work history and connect with me on LinkedIn.</p>
+    <a class="story-link" href="https://www.linkedin.com/in/anuraagy">Open LinkedIn <span aria-hidden="true">↗</span></a>
   </template>
 </body>
 </html>
