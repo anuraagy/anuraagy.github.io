@@ -1,145 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <title>Anuraag Yachamaneni</title>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
-    <meta name="description" content="My little corner of the web." />
-    <meta name="author" content="Anuraag Yachamaneni" />
-    <meta
-      name="keywords"
-      content="Anuraag Yachamaneni DCHacks Purdue Anuraagy"
-    />
-    <meta
-      name="google-site-verification"
-      content="FRB7FyPFjBi_tuxfCY8lbpQHv4Y1OMnL0fLe3rY2F5E"
-    />
-    <meta name="web_author" content="Anuraag Yachamaneni" />
-
-    <!--  Essential META Tags -->
-
-    <meta property="og:title" content="Anuraag Yachamaneni" />
-    <meta property="og:description" content="My little corner of the web." />
-    <meta property="og:image" content="http://anuraag.me/assets/img/meta.jpg" />
-    <meta property="og:url" content="http://anuraag.me" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="http://anuraag.me/assets/img/meta.jpg" />
-
-    <!--  Non-Essential, But Recommended -->
-    <meta property="og:site_name" content="Anuraag Yachamaneni" />
-    <meta name="twitter:image:alt" content="Anuraag Yachamaneni" />
-
-    <link rel="shortcut icon" href="assets/img/favicon.jpg" />
-
-    <script>
-      (function (i, s, o, g, r, a, m) {
-        i["GoogleAnalyticsObject"] = r;
-        (i[r] =
-          i[r] ||
-          function () {
-            (i[r].q = i[r].q || []).push(arguments);
-          }),
-          (i[r].l = 1 * new Date());
-        (a = s.createElement(o)), (m = s.getElementsByTagName(o)[0]);
-        a.async = 1;
-        a.src = g;
-        m.parentNode.insertBefore(a, m);
-      })(
-        window,
-        document,
-        "script",
-        "https://www.google-analytics.com/analytics.js",
-        "ga"
-      );
-
-      ga("create", "UA-103499587-1", "auto");
-      ga("send", "pageview");
-    </script>
-
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.2/css/all.min.css"
-      integrity="sha256-zmfNZmXoNWBMemUOo1XUGFfc0ihGGLYdgtJS3KCr/l0="
-      crossorigin="anonymous"
-    />
-    <link
-      href="https://fonts.googleapis.com/css?family=Exo:300,400,500,700&display=swap"
-      rel="stylesheet"
-    />
-    <link href="assets/css/styles.css" rel="stylesheet" />
-  </head>
-
-  <body>
-    <div class="container">
-      <div class="left-container"></div>
-      <div class="right-container animated fadeInRight">
-        <div class="content">
-          <div class="navbar">
-            <div class="nav-left animated tada delay-1s">
-              <a href="/">👋🏽</a>
-            </div>
-            <div class="nav-right">
-              <a class="navbar-link" href="/about">About</a>
-              <a class="navbar-link" href="/projects">Projects</a>
-              <!--               <a class="navbar-link" href="http://writing.anuraag.me">Writing</a>
-              <a class="navbar-link" href="https://builttolast.fm">Podcast</a> -->
-            </div>
-          </div>
-          <div class="title">
-            <p class="intro">Hi! my name is</p>
-            <h1 class="name">Anuraag Yachamaneni</h1>
-            <p class="description">
-              I'm a founding engineer at Miter where I'm building HR and finance
-              products for construction companies.
-            </p>
-            <p class="follow">
-              Follow me on <i class="fab fa-twitter"></i>
-              <strong
-                ><a href="https://twitter.com/anuraag_y">@anuraag_y</a></strong
-              >
-            </p>
-          </div>
-          <div class="footer">
-            <div class="footer-name">
-              ©
-              <script>
-                // Get the current year
-                var date = new Date();
-                var year = date.getFullYear();
-                document.write(year);
-              </script>
-              Render Labs LLC.
-            </div>
-            <div class="footer-links">
-              <a class="footer-link" href="https://twitter.com/anuraag_y"
-                ><i class="fab fa-twitter"></i>
-              </a>
-              <a class="footer-link" href="mailto:hello@anuraag.me"
-                ><i class="fa fa-envelope-open-text"></i>
-              </a>
-              <a class="footer-link" href="https://linkedin.com/in/anuraagy"
-                ><i class="fab fa-linkedin"></i>
-              </a>
-              <a class="footer-link" href="https://github.com/anuraagy"
-                ><i class="fab fa-medium"></i
-              ></a>
-            </div>
-          </div>
-        </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anuraag Yachamaneni</title>
+  <meta name="description" content="An interactive manga city about Anuraag Yachamaneni, Miter’s first employee and now its general manager.">
+  <meta property="og:title" content="Anuraag Yachamaneni">
+  <meta property="og:description" content="Explore an illustrated city of the places, people, and stories that shaped me.">
+  <meta name="google-site-verification" content="FRB7FyPFjBi_tuxfCY8lbpQHv4Y1OMnL0fLe3rY2F5E">
+  <link rel="icon" href="assets/img/favicon.jpg">
+  <link rel="stylesheet" href="assets/css/city.css">
+  <script type="module" src="city.js"></script>
+</head>
+<body>
+  <main class="panel" aria-label="Anuraag Yachamaneni">
+    <div class="viewport" tabindex="0" aria-label="Anuraag Yachamaneni’s illustrated city">
+      <div class="world">
+        <canvas class="city-art" width="2400" height="1800" aria-hidden="true"></canvas>
+        <div class="clouds" aria-hidden="true"></div>
+        <div class="buildings" id="chapters" aria-label="Buildings in the city"></div>
       </div>
     </div>
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-    <script>
-      AOS.init();
-    </script>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.min.css"
-    />
-    <script src="scripts.js"></script>
-  </body>
+
+    <aside class="story manuscript" id="story" aria-labelledby="story-title" hidden>
+      <button class="story-close" type="button" aria-label="Close building story">×</button>
+      <h2 class="story-title" id="story-title" tabindex="-1"></h2>
+      <div class="story-body"></div>
+    </aside>
+
+    <noscript>
+      <div class="no-script manuscript">
+        <p>I’m Anuraag, Miter’s first employee and now its general manager. I studied computer science and economics at Purdue.</p>
+        <p>The interactive city uses JavaScript.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <template id="miter">
+    <p>I joined Miter in 2021 as employee #1 and founding product engineer. I went on to become our first product manager, and now I’m a general manager.</p>
+    <p>We build software that helps contractors run payroll, manage their teams, and keep the field connected to the office.</p>
+    <a class="story-link" href="https://www.miter.com/">Visit Miter <span aria-hidden="true">↗</span></a>
+  </template>
+  <template id="purdue">
+    <p>I studied computer science and economics at Purdue and graduated in 2020. In West Lafayette, I helped launch initiatives for the student entrepreneurship community.</p>
+    <p>Boiler up!</p>
+  </template>
+  <template id="ladder">
+    <p>I co-founded Ladder and served as CEO from 2019 to 2021. We worked on making construction hiring easier. Buildforce later acquired Ladder.</p>
+  </template>
+  <template id="yc">
+    <p>Ladder was part of Y Combinator’s Summer 2020 batch. It’s another part of the story of building a company around construction hiring.</p>
+  </template>
+  <template id="microsoft">
+    <p>I worked in product management at Microsoft in 2019, before my time at Miter.</p>
+  </template>
+  <template id="buildzoom">
+    <p>I worked as a software engineer at BuildZoom in 2018, in the San Francisco Bay Area.</p>
+  </template>
+  <template id="id-me">
+    <p>I worked as a software engineer at ID.me from 2015 to 2017.</p>
+  </template>
+  <template id="email">
+    <p>Want to get in touch? Send a note to my inbox.</p>
+    <a class="story-link" href="mailto:hello@anuraag.me">Send an email <span aria-hidden="true">↗</span></a>
+  </template>
+  <template id="linkedin">
+    <p>Find my work history and connect with me on LinkedIn.</p>
+    <a class="story-link" href="https://www.linkedin.com/in/anuraagy">Open LinkedIn <span aria-hidden="true">↗</span></a>
+  </template>
+</body>
 </html>
