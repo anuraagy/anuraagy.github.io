@@ -7,9 +7,10 @@ export const landmarks = [
   { id: "miter", name: "Miter", x: 978, y: 444, marker: [971, 310], clearance: [87, 46] },
   { id: "purdue", name: "Purdue", x: 470, y: 491, marker: [464, 339], clearance: [70, 52] },
   { id: "ladder", name: "Ladder", x: 335, y: 674, marker: [333, 606], clearance: [89, 46] },
-  { id: "yc", name: "Y Combinator", x: 1285, y: 686, marker: [1275, 610], clearance: [91, 52] },
+  { id: "yc", name: "Y Combinator", x: 1256, y: 820, marker: [1235, 750], clearance: [91, 52] },
   { id: "microsoft", name: "Microsoft", x: 1255, y: 290, marker: [1256, 223], clearance: [94, 45] },
-  { id: "anime", name: "Anime theater", x: 606, y: 821, marker: [605, 751], clearance: [84, 53] },
+  { id: "buildzoom", name: "BuildZoom", x: 674, y: 820, marker: [668, 762], clearance: [81, 43] },
+  { id: "id-me", name: "ID.me", x: 785, y: 302, marker: [786, 234], clearance: [73, 44] },
   { id: "email", name: "Post office", x: 172, y: 429, marker: [171, 374], clearance: [77, 39] },
   { id: "linkedin", name: "LinkedIn", x: 1441, y: 659, marker: [1441, 561], clearance: [80, 43] },
 ];
@@ -280,15 +281,28 @@ export function drawCity(canvas) {
     sign("MICROSOFT", x + 44, y - 31, 11, -.31);
   }
 
-  function theater(x, y, random) {
-    block(x, y, 124, 76, 39, random, { detailed: true, shade: "#bcbcbc" });
-    block(x + 16, y - 47, 49, 35, 15, random, { detailed: true, shade: "#999" });
-    const marquee = polygon([[x - 61, y - 30], [x + 3, y - 7], [x + 55, y - 27], [x + 55, y - 10],
-      [x + 3, y + 10], [x - 61, y - 14]]);
-    paint(marquee, "#303030", "#151515", 1.2);
-    for (let dx = -56; dx < 2; dx += 5) oval(x + dx, y - 18 + (dx + 56) * .37, 1, 1, paper, null);
-    sign("ANIME", x - 28, y - 10, 15, .35);
-    sign("CINEMA", x + 30, y - 8, 10, -.36);
+  function buildZoomOffice(x, y, random) {
+    block(x, y + 3, 129, 68, 12, random, { detailed: true });
+    block(x - 18, y - 8, 93, 58, 37, random, { roof: "ridge", detailed: true });
+    block(x + 39, y + 5, 59, 37, 29, random, { detailed: true, shade: "#c2c2c2" });
+    const blueprint = footprint(x + 43, y - 26, 24, 16);
+    paint(polygon(blueprint), "#656565");
+    const plan = blueprint.map((point) => pointBetween([x + 43, y - 26], point, .73));
+    paint(polygon(plan), null, "#f0f0f0", .65);
+    line([plan[1], plan[3]], "#e8e8e8", .58);
+    sign("BUILDZOOM", x - 22, y - 20, 11, .35);
+  }
+
+  function identityOffice(x, y, random) {
+    block(x, y + 5, 117, 64, 13, random, { detailed: true, shade: "#c5c5c5" });
+    block(x - 13, y - 4, 85, 52, 49, random, { detailed: true, shade: "#b4b4b4" });
+    block(x - 6, y - 51, 36, 30, 10, random);
+    const canopy = footprint(x + 23, y - 11, 63, 27);
+    paint(polygon(canopy), "#d9d9d9");
+    for (const [px, py] of [canopy[0], canopy[3], canopy[2]]) {
+      line([[px, py], [px, py + 17]], "#262626", 1.35);
+    }
+    sign("ID.me", x - 21, y - 35, 14, .33);
   }
 
   function postOffice(x, y, random) {
@@ -321,7 +335,8 @@ export function drawCity(canvas) {
     ladder: workshop,
     yc: startupHouse,
     microsoft: office,
-    anime: theater,
+    buildzoom: buildZoomOffice,
+    "id-me": identityOffice,
     email: postOffice,
     linkedin: linkedInOffice,
   };
@@ -345,84 +360,9 @@ export function drawCity(canvas) {
     ctx.restore();
   }
 
-  // This reproduces Miter’s isometric symbol as inked polygons.
-  function miterMark(x, y, scale, angle, color) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(scale, scale);
-    paint(polygon([[0, -13], [17, -3], [8.5, 2], [0, -3], [-8.5, 2], [-17, -3]]), null, color, 1.65);
-    paint(polygon([[-17, -3], [-8.5, 2], [-8.5, 12], [-17, 7]]), null, color, 1.65);
-    paint(polygon([[-8.5, 2], [0, -3], [0, 7], [-8.5, 12]]), color, color, 1.45);
-    paint(polygon([[0, -3], [8.5, 2], [8.5, 12], [0, 7]]), null, color, 1.65);
-    paint(polygon([[8.5, 2], [17, -3], [17, 7], [8.5, 12]]), color, color, 1.45);
-    ctx.restore();
-  }
-
-  function traveler() {
-    const random = seededRandom(1959);
-    // The gesture follows the source panel in its original crop coordinates.
-    const artScaleX = WORLD_WIDTH / 825;
-    const artScaleY = WORLD_HEIGHT / 619;
-    ctx.save();
-    ctx.translate(465 * artScaleX, 263 * artScaleY);
-    ctx.scale(artScaleX / 3, artScaleY / 3);
-
-    const leftHand = new Path2D("M155 245 C150 233 146 224 140 217 L138 197 Q137 193 133 194 L128 202 Q118 203 108 194 L89 182 Q83 181 81 185 L103 205 L86 197 Q80 195 79 200 L99 214 L80 208 Q74 209 79 214 L100 226 Q106 233 127 242 L141 261Z");
-    const rightHand = new Path2D("M371 170 Q376 150 369 133 L355 113 Q351 106 357 104 L367 112 L369 82 Q371 75 375 79 L377 103 L384 81 Q389 75 392 82 L390 107 Q398 108 397 116 L394 141 Q399 149 400 164Z");
-    for (const hand of [leftHand, rightHand]) {
-      paint(hand, "#f6f6f6", "#343434", 2.05);
-      hatch(hand, [70, 72, 343, 194], random, "#525252a0", 1500, 5, -2);
-    }
-    const handCreases = new Path2D("M112 216 Q119 221 120 230 M124 213 Q129 217 132 224 M380 116 Q375 126 380 133 M386 147 L389 157 M372 128 Q376 130 377 137");
-    paint(handCreases, null, "#666", 1.4);
-
-    const legs = new Path2D("M220 438 Q244 455 267 508 L249 614 Q248 633 238 642 L232 666 Q225 672 219 673 L215 646 Q204 640 204 625 L209 550Z M215 657 Q218 666 231 664 L235 677 Q227 696 196 707 Q187 710 186 703 L190 695 Q213 676 215 657Z");
-    paint(legs, "#131313", "#f0f0f0", 2.3);
-    paint(new Path2D("M208 606 Q213 629 222 634 M219 646 Q223 653 225 664 M197 689 Q206 685 212 681"), null, "#9c9c9c", 2);
-
-    const cloak = new Path2D("M158 227 Q182 245 207 276 Q223 278 255 286 Q282 278 315 270 Q341 257 349 231 Q350 206 363 178 Q371 159 391 158 Q405 152 415 163 Q419 182 418 201 Q423 224 409 250 Q405 273 393 292 Q382 317 378 350 L379 373 Q396 389 422 410 Q439 429 462 443 Q491 453 517 467 Q543 478 566 498 Q585 513 594 534 Q558 526 527 550 Q491 578 463 588 Q424 600 398 620 Q356 655 334 697 Q307 661 281 623 Q266 601 251 568 Q238 547 224 523 Q211 493 215 466 Q218 429 219 396 Q193 386 167 370 Q126 347 120 316 Q132 311 137 292 L146 255Z");
-    paint(cloak, "#0d0d0d", "#f6f6f6", 3);
-
-    const shadows = [
-      ["M125 312 Q154 331 185 353 Q213 374 252 389 Q230 390 216 383 Q193 382 153 353Z", "#242424"],
-      ["M143 263 Q158 276 172 307 Q152 300 139 288Z", "#292929"],
-      ["M220 418 Q232 459 249 490 Q264 524 285 540 Q273 547 258 529 Q237 503 221 466Z", "#252525"],
-      ["M368 233 Q384 225 397 237 Q384 233 376 245 Q375 258 379 271 L365 255Z", "#353535"],
-      ["M378 385 Q399 414 429 432 Q449 448 475 458 L492 472 Q458 466 424 447 Q387 418 377 412Z", "#262626"],
-      ["M475 586 Q492 574 513 555 Q552 521 587 531 Q558 529 529 549 Q501 574 475 586Z", "#585858"],
-      ["M281 611 Q304 636 326 675 L333 690 Q306 658 281 611Z", "#333"],
-    ];
-    for (const [shape, shade] of shadows) paint(new Path2D(shape), shade, null);
-    const folds = new Path2D("M151 247 Q178 263 194 292 M176 281 Q182 301 185 322 M235 291 Q262 303 285 316 M224 394 Q249 401 269 413 M223 401 Q230 425 249 452 M225 479 Q241 510 267 533 M366 242 Q372 260 365 284 M375 298 Q371 324 372 356 M371 370 Q368 408 369 443 M459 453 Q479 456 495 470 M504 555 Q520 573 528 553");
-    paint(folds, null, "#7b7b7b", 2.25);
-
-    // Rear-facing hair, ears and nape replace the source character's head.
-    const nape = new Path2D("M277 240 Q264 234 269 248 Q272 259 284 258 L289 277 Q300 283 313 279 L322 265 Q334 263 336 255 Q343 245 334 244 L327 229Z");
-    paint(nape, "#dedede", "#181818", 2.8);
-    paint(new Path2D("M272 244 Q280 243 283 252 M334 248 Q328 252 326 256 M288 261 Q296 261 298 265 M318 260 Q313 268 312 274"), null, "#595959", 1.5);
-    hatch(nape, [264, 238, 75, 44], random, "#4545457a", 360, 4, -1.8);
-
-    const hair = new Path2D("M275 241 Q268 235 268 226 Q258 226 251 220 Q263 220 269 214 Q258 214 250 206 Q267 209 277 198 Q272 197 264 191 Q284 194 293 187 L304 178 Q303 185 301 188 Q316 187 331 183 Q327 190 322 191 Q344 193 351 207 Q342 204 336 205 Q348 213 346 230 L338 224 Q341 236 330 248 L325 242 Q318 257 300 255 Q287 253 282 245 L279 252Z");
-    paint(hair, "#131313", "#f8f8f8", 2.5);
-    paint(hair, null, "#1b1b1b", 1.2);
-    paint(new Path2D("M266 211 Q284 204 303 196 Q319 192 333 200 Q319 196 305 202 Q291 209 270 217Z M278 228 Q291 211 317 205 Q304 211 293 219 Q286 226 278 228Z M285 241 Q301 226 322 220 Q309 229 304 239 Q295 244 285 241Z M319 243 Q329 232 331 221 Q336 224 331 236Z"), "#929292", null);
-    paint(new Path2D("M271 215 Q290 207 312 201 M294 216 Q313 208 328 210 M289 231 Q299 224 311 219 M305 245 Q317 236 322 229 M327 222 Q334 215 335 214"), null, "#e2e2e2", 1.55);
-    paint(new Path2D("M270 247 L281 249 M326 248 L336 245"), null, "#252525", 2.5);
-    const collar = new Path2D("M255 285 Q266 271 281 267 L292 276 Q315 273 326 264 L332 269 Q315 288 288 294 Q272 295 255 285Z");
-    paint(collar, "#ddd", "#161616", 2);
-    hatch(collar, [250, 263, 85, 35], random, "#414141a0", 340, 4, -1.7);
-
-    miterMark(338, 519, 2.66, -.28, "#efefef");
-    miterMark(354, 348, 1.63, -.76, "#ededed");
-    miterMark(482, 464, 1.23, .32, "#e8e8e8");
-    ctx.restore();
-  }
-
   drawTracedCity();
   const random = seededRandom(2487);
   for (const landmark of [...landmarks].sort((a, b) => a.y - b.y)) {
     drawLandmark(landmark, random);
   }
-  traveler();
 }

@@ -35,7 +35,7 @@ body {
 
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible, .viewport:focus-visible, input:focus-visible + span {
+button:focus-visible, a:focus-visible, .viewport:focus-visible {
   outline: 2px solid #111;
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #fff;
@@ -196,17 +196,6 @@ button:focus-visible, a:focus-visible, .viewport:focus-visible, input:focus-visi
 .story-close:hover { background: var(--ink); color: var(--paper); }
 .story-link { text-underline-offset: .2rem; font-weight: 700; }
 
-.watchlist { min-inline-size: 0; padding: 0; margin: .75rem 0 0; border: 0; }
-.mood-options { display: flex; flex-wrap: wrap; gap: .3rem; }
-.mood-options label { position: relative; cursor: pointer; }
-.mood-options input, .visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.mood-options span { display: block; padding: .2rem .42rem; border: 1px solid var(--ink); font-size: .72rem; font-weight: 700; }
-.mood-options input:checked + span { color: var(--paper); background: var(--ink); }
-.recommendations p { display: none; margin-top: .65rem; }
-.recommendations strong { display: block; }
-.watchlist:has([value="hype"]:checked) [data-mood="hype"],
-.watchlist:has([value="funny"]:checked) [data-mood="funny"],
-.watchlist:has([value="quiet"]:checked) [data-mood="quiet"] { display: block; }
 .no-script { position: absolute; top: 35%; left: var(--gutter); padding: 1rem; max-width: 27rem; margin-right: var(--gutter); }
 
 @media (pointer: coarse) {
